@@ -28,10 +28,13 @@ localStorage.setItem('ag.owner','1'); // never count the owner's own visits
 const fmt=n=>n.toLocaleString('en-US');
 function lock(msg=''){out.hidden=true;app.innerHTML=`<form class="lock"><img src="codex.svg" width="44" alt=""><h1>Dashboard</h1><p>Enter the dashboard key.</p><input type="password" id="key" placeholder="Key" autocomplete="current-password" autofocus><button>Open</button><div class="err">${msg}</div></form>`;
   app.querySelector('form').onsubmit=e=>{e.preventDefault();localStorage.setItem('ag.dash.key',document.getElementById('key').value);load()}}
+function setup(msg=''){out.hidden=true;app.innerHTML=`<form class="lock"><img src="codex.svg" width="44" alt=""><h1>Create a password</h1><p>No password is set yet. The first one entered here locks the dashboard.</p><input type="password" id="p1" placeholder="New password (8+ characters)" autocomplete="new-password" autofocus><input type="password" id="p2" placeholder="Repeat it" autocomplete="new-password" style="margin-top:8px"><button>Set password</button><div class="err">${msg}</div></form>`;
+  app.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=document.getElementById('p1').value,b=document.getElementById('p2').value;if(a!==b)return setup('Passwords do not match');if(a.length<8)return setup('Use at least 8 characters');
+    const r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setup:a})});const j=await r.json().catch(()=>({}));if(!r.ok)return r.status===409?lock('A password is already set'):setup(j.error||'Error');localStorage.setItem('ag.dash.key',a);load()}}
 out.onclick=()=>{localStorage.removeItem('ag.dash.key');lock()};
-async function load(){const KEY=localStorage.getItem('ag.dash.key')||'';if(!KEY)return lock();
+async function load(){const KEY=localStorage.getItem('ag.dash.key')||'';
   let r;try{r=await fetch('/api/stats',{headers:{'x-key':KEY},cache:'no-store'})}catch{return lock('Network error')}
-  const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('ag.dash.key');return lock('Wrong key')}if(!r.ok)return lock(j.error||('Error '+r.status));
+  const j=await r.json().catch(()=>({}));if(r.status===428)return setup();if(r.status===401){localStorage.removeItem('ag.dash.key');return lock('Wrong key')}if(!r.ok)return lock(j.error||('Error '+r.status));
   out.hidden=false;render(j)}
 function render({total:t,days}){const today=days[days.length-1];const ctr=t.visitors?(t.followers/t.visitors*100):0;
   const max=Math.max(1,...days.map(d=>d.visitors));const W=1000,H=200,bw=W/days.length;
