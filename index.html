@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra Gallery</title>
+<meta name="claude:search" content="A Codex-styled gallery of GPT-6.3 Astra video examples collected from X: games, motion pieces, ads, 3D worlds and video analysis. Each card plays a short preview; opening it shows the author, views, description and the prompt when one was shared, with a Copy button. Filter by category, tool or prompt, search, and sort by views or date. Similar to a prompt library or showcase wall.">
+<link rel="icon" href="codex.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#0d0d0d,#f3f3f3);--mut:light-dark(#6b6b6b,#9a9a9a);
+--line:light-dark(#e7e7e7,#262626);--soft:light-dark(#f4f4f4,#171717);--chip:light-dark(#f2f2f2,#1c1c1c);
+--blue:#3941ff;--peri:#7a9dff;--lav:#b1a7ff;--card:light-dark(#fafafa,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 16px/1 'Inter Tight',sans-serif;text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand span{color:var(--mut);font-weight:500}
+.bar .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px;text-decoration:none;white-space:nowrap}
+.pill svg{width:14px;height:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;padding:28px 0 22px}
+.intro{border:1px solid var(--line);border-radius:22px;padding:40px 38px;display:flex;flex-direction:column;justify-content:center;gap:18px;background:var(--card)}
+h1{font:600 46px/1.04 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0}
+.intro p{margin:0;color:var(--mut);font-size:16px;max-width:46ch}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stats b{display:block;font:600 26px/1.1 'Inter Tight',sans-serif;color:var(--ink)}
+.stats span{font-size:13px;color:var(--mut)}
+.search{display:flex;align-items:center;gap:8px;height:46px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:0 14px}
+.search input{flex:1;border:0;background:none;outline:none;font-size:16px}
+.search kbd{font:12px 'Geist Mono',monospace;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.feat{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#b1a7ff 0%,#7a9dff 48%,#3941ff 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:400px}
+.feat .txt{padding:34px 30px;display:flex;flex-direction:column;gap:14px;justify-content:center;z-index:1}
+.feat .logo{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 30px rgba(20,20,120,.35)}
+.feat h2{font:600 32px/1.06 'Inter Tight',sans-serif;margin:0;letter-spacing:-.015em}
+.feat p{margin:0;opacity:.92;font-size:15px}
+.feat .term{font:13px/1.5 'Geist Mono',monospace;background:rgba(10,12,60,.38);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px}
+.feat .term i{font-style:normal;opacity:.65}
+.mos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px 10px 10px 0;transform:rotate(-4deg) scale(1.16);transform-origin:center}
+.mos div{width:100%;aspect-ratio:16/9;border-radius:9px;background-size:600% 400%;box-shadow:0 6px 16px rgba(10,10,80,.3)}
+.tools{display:flex;flex-direction:column;gap:10px;padding:8px 0 18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .lbl{color:var(--mut);font-size:13px;margin-right:2px}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.chip small{color:var(--mut);font-size:12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.chip:focus-visible,.card:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row .sp{flex:1}
+select{height:34px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13.5px}
+.count{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px 16px;padding-bottom:30px}
+.card{cursor:pointer;display:block}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.tile .sp,.tile video{width:100%;height:100%;display:block;position:absolute;inset:0}
+.tile .sp{background-size:600% 400%;background-repeat:no-repeat}
+.tile video{object-fit:cover}
+.tile video{opacity:0;transition:opacity .25s}
+.tile video.on{opacity:1}
+.dur{position:absolute;right:8px;bottom:8px;font:11px 'Geist Mono',monospace;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:2px 6px}
+.meta{display:flex;align-items:center;gap:8px;padding:9px 2px 0;font-size:13.5px}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:var(--chip);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mut)}
+.meta .hd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.meta .sp{flex:1}
+.meta .vw{font:12px 'Geist Mono',monospace;color:var(--mut);white-space:nowrap}
+.badge{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.badge.p{border-color:transparent;background:linear-gradient(90deg,#b1a7ff,#3941ff);color:#fff}
+.more{display:flex;justify-content:center;padding:6px 0 50px}
+.more button{height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--mut)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:22px 20px 40px}
+/* modal */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;color:var(--ink)}
+dialog::backdrop{background:rgba(8,8,12,.55);backdrop-filter:blur(3px)}
+.mdl{position:absolute;inset:4vh 4vw;background:var(--bg);border-radius:20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.stage{background:#0b0b0b;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;gap:10px;position:relative}
+.stage video{width:100%;height:auto;max-height:calc(92vh - 110px);object-fit:contain;border-radius:12px;background:#000}
+.stage .note{color:#aaa;font-size:12.5px}
+.stage .note a{color:#fff}
+.side{display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:auto}
+.sh{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.sh .av{width:36px;height:36px}
+.sh .nm{line-height:1.25}
+.sh .nm b{display:block;font-weight:600}
+.sh .nm span{color:var(--mut);font-size:13px}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.ib svg{width:16px;height:16px}
+.sb{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.sb h3{font:600 22px/1.2 'Inter Tight',sans-serif;margin:0}
+.sb .de{color:var(--mut);margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.pbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 12px;background:var(--soft);font-size:13px;color:var(--mut)}
+.ph button{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 10px;cursor:pointer;font-size:12.5px}
+.pbox pre{margin:0;padding:12px 14px;font:13px/1.6 'Geist Mono',monospace;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
+.nop{font-size:13.5px;color:var(--mut);background:var(--soft);border-radius:12px;padding:12px 14px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;font-size:13.5px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.sf{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.sf .pill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.feat{min-height:300px}.mdl{inset:0;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.stage{padding:12px}.stage video{max-height:44vh}.side{border-left:0}}
+@media(max-width:600px){h1{font-size:34px}.intro{padding:26px 22px}.feat{grid-template-columns:minmax(0,1fr)}.mos{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.meta .vw{display:none}.bar .pill.hide{display:none}}
+@media(prefers-reduced-motion:reduce){.tile video{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#"><img src="codex.svg" alt="">Codex <span>· Astra Gallery</span></a>
+  <div class="sp"></div>
+  <span class="pill hide" id="upd">Updated daily</span>
+  <a class="pill" href="https://x.com/search?q=%22gpt-6.3%20astra%22%20filter%3Avideos&f=top">Browse on X
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="intro">
+      <h1>Everything people made with GPT-6.3 Astra</h1>
+      <p>Games, motion pieces, ads, 3D worlds and video analysis posted on X since launch, with the prompt whenever the author shared it.</p>
+      <div class="stats" id="stats"></div>
+      <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+        <input id="q" type="search" placeholder="Search games, Blender, @handle, prompt text" autocomplete="off"><kbd>/</kbd></label>
+    </div>
+    <div class="feat">
+      <div class="txt">
+        <img class="logo" src="codex.svg" alt="Codex">
+        <h2>Built in Codex with GPT-6.3 Astra</h2>
+        <p>Open any card to watch it, read what the author said and copy the prompt.</p>
+        <div class="term"><i>&gt;_</i> codex --model gpt-6.3-astra<br><i>›</i> one prompt, one world</div>
+      </div>
+      <div class="mos" id="mos"></div>
+    </div>
+  </section>
+
+  <section class="tools" aria-label="Filters">
+    <div class="row" id="cats"><span class="lbl">Filter</span></div>
+    <div class="row" id="tagrow"></div>
+    <div class="row"><span class="count" id="count"></span><div class="sp"></div>
+      <button class="chip" id="pause" aria-pressed="false">Pause previews</button>
+      <select id="sort" aria-label="Sort"><option value="v">Most viewed</option><option value="d">Newest</option><option value="l">Most liked</option></select>
+    </div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+  <div class="more"><button id="more" hidden>Show more</button></div>
+</main>
+<footer><div class="wrap"><span>Unofficial gallery of public X posts. Videos and prompts belong to their authors; each card links to the original post.</span><span id="foot"></span></div></footer>
+
+<dialog id="dlg" aria-label="Video details">
+  <div class="mdl">
+    <div class="stage"><video id="mv" playsinline muted autoplay controls></video><div class="note" id="mnote"></div></div>
+    <div class="side">
+      <div class="sh"><span id="mav"></span><div class="nm"><b id="mname"></b><span id="mhd"></span></div><div style="flex:1"></div>
+        <a class="pill" id="mlink" href="#">View post <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></a>
+        <button class="ib" id="mx" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+      <div class="sb">
+        <h3 id="mti"></h3>
+        <div class="tags" id="mtags"></div>
+        <div id="mprompt"></div>
+        <p class="de" id="mde"></p>
+        <dl class="kv" id="mkv"></dl>
+      </div>
+      <div class="sf"><span class="count" id="mpos"></span><div class="row">
+        <button class="ib" id="mprev" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button class="ib" id="mnext" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+const CAT={games:'Games',motion:'Motion',ads:'Ads',web:'Web',other:'Other'};
+const SUB=s=>s.replace(/_/g,' ').replace(/\bthreejs\b/g,'Three.js').replace(/^./,c=>c.toUpperCase());
+let D=[],AV={},view=[],shown=0,cat='all',tag='',onlyP=false,paused=false,cur=-1;
+const PAGE=48;
+try{paused=localStorage.getItem('ag_pause')==='1'}catch(e){}
+
+function seg(v,s,e){v.ontimeupdate=()=>{const t=v.currentTime;if(v.closest('.tile'))v.classList.toggle('on',t>=s-0.3&&t<=e+0.1);if(t>=e-0.06||t<s-0.5)v.currentTime=s};v.onended=()=>{v.currentTime=s;v.play().catch(()=>{})}}
+function spr(it){const [n,j]=it.sp;return `background-image:url(s/${n}.jpg);background-position:${(j%6)*20}% ${Math.floor(j/6)*100/3}%`}
+const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting&&!paused){const s=+v.dataset.s,en=+v.dataset.e;if(!v.src){v.src=v.dataset.src;seg(v,s,en);v.addEventListener('loadedmetadata',()=>{v.currentTime=s},{once:true});0}v.play().catch(()=>{})}else{v.pause()}}},{rootMargin:'200px'});
+
+function avatar(it,cls){return it.a&&AV[it.a]?`<img class="av ${cls||''}" src="data:image/jpeg;base64,${AV[it.a]}" alt="" loading="lazy">`:`<span class="av ${cls||''}">${esc((it.h||'?')[0].toUpperCase())}</span>`}
+function card(it,i){return `<article class="card" tabindex="0" data-i="${i}" aria-label="${esc(it.ti)} by @${esc(it.h)}">
+ <div class="tile" style="padding-top:56.25%"><div class="sp" style="${spr(it)}"></div><video muted playsinline preload="none" data-src="c/${it.vc[0]}.mp4" data-s="${it.vc[1]}" data-e="${it.vc[2]}"></video>${it.du?`<span class="dur">${Math.floor(it.du/60)}:${String(Math.round(it.du%60)).padStart(2,'0')}</span>`:''}</div>
+ <div class="meta">${avatar(it)}<span class="hd">@${esc(it.h)}</span><span class="sp"></span><span class="vw">${fmt(it.v)}</span>${it.pr?'<span class="badge p">Prompt</span>':''}</div></article>`}
+
+function apply(){
+  const q=$('#q').value.trim().toLowerCase(), s=$('#sort').value;
+  view=D.filter(it=>(cat==='all'||it.c===cat)&&(!tag||it.tg.includes(tag))&&(!onlyP||it.pr)&&(!q||(it.ti+' '+it.de+' '+it.pr+' '+it.h+' '+it.n+' '+it.s+' '+it.tools+' '+it.tg.join(' ')).toLowerCase().includes(q)));
+  view.sort(s==='d'?(a,b)=>b.d.localeCompare(a.d):s==='l'?(a,b)=>b.l-a.l:(a,b)=>b.v-a.v);
+  $('#count').textContent=`${view.length} video${view.length===1?'':'s'}`;
+  $('#grid').querySelectorAll('video').forEach(v=>io.unobserve(v));
+  $('#grid').innerHTML='';shown=0;more();
+  if(!view.length)$('#grid').innerHTML='<p class="empty">Nothing matches. Clear a filter or try another word.</p>';
+}
+function more(){
+  const g=$('#grid'),frag=document.createElement('div');
+  frag.innerHTML=view.slice(shown,shown+PAGE).map((it,j)=>card(it,shown+j)).join('');
+  [...frag.children].forEach(c=>{g.append(c);io.observe(c.querySelector('video'))});
+  shown=Math.min(view.length,shown+PAGE);$('#more').hidden=shown>=view.length;
+}
+const sentinel=new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<view.length)more()},{rootMargin:'600px'});
+
+function chips(){
+  const cc={};D.forEach(it=>cc[it.c]=(cc[it.c]||0)+1);
+  const pc=D.filter(it=>it.pr).length;
+  $('#cats').innerHTML='<span class="lbl">Filter</span>'+
+   `<button class="chip" data-p aria-pressed="${onlyP}">With prompt <small>${pc}</small></button>`+
+   [['all','All',D.length],...Object.keys(CAT).filter(k=>cc[k]).sort((a,b)=>cc[b]-cc[a]).map(k=>[k,CAT[k],cc[k]])].map(([k,n,c])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${n} <small>${c}</small></button>`).join('');
+  const tc={};D.forEach(it=>it.tg.forEach(t=>tc[t]=(tc[t]||0)+1));
+  $('#tagrow').innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${tag===t}">${esc(t)} <small>${c}</small></button>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(b&&b.id!=='pause'){if('p' in b.dataset)onlyP=!onlyP;else if(b.dataset.c)cat=b.dataset.c;else if(b.dataset.t)tag=tag===b.dataset.t?'':b.dataset.t;chips();apply();return}
+  const c=e.target.closest('.card');if(c)open(+c.dataset.i);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==$('#q')&&!$('#dlg').open){e.preventDefault();$('#q').focus()}
+  const c=e.target.closest&&e.target.closest('.card');if(c&&e.key==='Enter')open(+c.dataset.i);
+  if($('#dlg').open){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
+});
+let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(apply,150)});
+$('#sort').addEventListener('change',apply);
+$('#more').addEventListener('click',more);
+$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').setAttribute('aria-pressed',paused);$('#pause').textContent=paused?'Play previews':'Pause previews';try{localStorage.setItem('ag_pause',paused?'1':'0')}catch(e){}
+  document.querySelectorAll('#grid video').forEach(v=>{io.unobserve(v);io.observe(v)})});
+
+function open(i){
+  const it=view[i];if(!it)return;cur=i;
+  const mv=$('#mv');let fell=false;
+  const local=()=>{mv.ontimeupdate=null;mv.onended=null;mv.loop=false;mv.muted=true;mv.src=`c/${it.vc[0]}.mp4`;seg(mv,it.vc[1],it.vc[2]);mv.addEventListener('loadedmetadata',()=>{mv.currentTime=it.vc[1];mv.play().catch(()=>{})},{once:true});note(false)};
+  mv.onerror=()=>{if(!fell){fell=true;local()}};
+  const note=full=>{$('#mnote').innerHTML=full?`Full video from X · <a href="https://x.com/${esc(it.h)}/status/${esc(it.id)}">open the post</a>`:`8-second preview · <a href="https://x.com/${esc(it.h)}/status/${esc(it.id)}">watch the full video with sound on X</a>`};
+  mv.ontimeupdate=null;mv.onended=null;mv.removeAttribute('poster');
+  if(it.src&&!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname+document.referrer)){mv.muted=false;mv.loop=false;mv.src=it.src;note(true);mv.play().catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}else{fell=true;local()}
+  $('#mav').innerHTML=avatar(it);
+  $('#mname').textContent=it.n||it.h;$('#mhd').textContent='@'+it.h;
+  $('#mlink').href=`https://x.com/${it.h}/status/${it.id}`;
+  $('#mti').textContent=it.ti;
+  $('#mtags').innerHTML=[CAT[it.c]||it.c,SUB(it.s),...it.tg].filter((x,j,a)=>x&&a.indexOf(x)===j).map(t=>`<span>${esc(t)}</span>`).join('');
+  $('#mde').textContent=it.de;
+  $('#mprompt').innerHTML=it.pr?`<div class="pbox"><div class="ph"><span>Prompt · from the ${it.ps==='thread'?'author’s thread':it.ps==='link'?'linked page':'post'}</span><button id="cp">Copy</button></div><pre></pre></div>`:`<div class="nop">The author didn’t share a prompt for this one.</div>`;
+  if(it.pr){$('#mprompt pre').textContent=it.pr;$('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(it.pr);e.target.textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('#mprompt pre'));getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='Selected, press Ctrl+C'}setTimeout(()=>e.target.textContent='Copy',1800)}}
+  const dt=new Date(it.d.replace(' ','T')+':00+02:00');
+  $('#mkv').innerHTML=[['Model','GPT-6.3 Astra'],['Views',it.v.toLocaleString('en-US')],['Likes',it.l.toLocaleString('en-US')],['Posted',isNaN(dt)?it.d:dt.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})],['Length',it.du?Math.round(it.du)+' s':''],['Also used',it.tools]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#mpos').textContent=`${i+1} of ${view.length}`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+  history.replaceState(null,'','#v'+it.id);
+}
+function step(d){const n=cur+d;if(n>=0&&n<view.length)open(n)}
+function close(){$('#mv').pause();$('#mv').removeAttribute('src');$('#mv').load();if($('#dlg').open)$('#dlg').close();history.replaceState(null,'',location.pathname+location.search)}
+$('#mx').addEventListener('click',close);$('#mprev').addEventListener('click',()=>step(-1));$('#mnext').addEventListener('click',()=>step(1));
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))close()});
+$('#dlg').addEventListener('close',()=>{$('#mv').pause()});
+
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('av.json').then(r=>r.json()).catch(()=>({}))]).then(([j,av])=>{
+  D=j.items;AV=av;
+  const tv=D.reduce((a,b)=>a+b.v,0),pc=D.filter(x=>x.pr).length;
+  $('#stats').innerHTML=`<div><b>${D.length}</b><span>videos</span></div><div><b>${fmt(tv)}</b><span>total views</span></div><div><b>${pc}</b><span>with prompts</span></div>`;
+  const up=new Date(j.meta.updated+'T12:00:00');
+  $('#upd').textContent='Updated '+up.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  $('#foot').textContent=`${D.length} posts · updated ${up.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+  $('#mos').innerHTML=D.slice(0,15).map(it=>`<div style="${spr(it)}"></div>`).join('');
+  if(paused){$('#pause').setAttribute('aria-pressed','true');$('#pause').textContent='Play previews'}
+  chips();apply();sentinel.observe($('.more'));
+  const h=location.hash.match(/^#v(\d+)$/);if(h){const i=view.findIndex(x=>x.id===h[1]);if(i>=0)open(i)}
+}).catch(()=>{$('#grid').innerHTML='<p class="empty">The video list didn’t load. Reload the page to try again.</p>'});
+}
+</script>
+</body>
+</html>
